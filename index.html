@@ -246,7 +246,7 @@
             font-size: 0.9rem;
         }
 
-        /* Inline Code Styling (Important for commands inside text) */
+        /* Inline Code Styling */
         code:not(.cmd-code) {
             background: rgba(255,255,255,0.08);
             color: var(--accent-cyan);
@@ -410,6 +410,61 @@
             background: rgba(255,255,255,0.025); 
         }
 
+        /* ========================
+           MODERN PROTOCOL TABS UI
+           ======================== */
+        .tab-container {
+            display: flex;
+            gap: 12px;
+            background: rgba(0,0,0,0.5);
+            padding: 8px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 14px 20px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: var(--font-text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tab-btn i { font-size: 1.15rem; }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            background: rgba(255,255,255,0.03);
+        }
+
+        .tab-btn.active {
+            color: #030303;
+            background: var(--accent-gradient);
+            box-shadow: 0 4px 20px rgba(0, 242, 254, 0.35);
+            border-color: transparent;
+            font-weight: 700;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
         /* Animations */
         @keyframes fadeIn {
             to { opacity: 1; transform: translateY(0); }
@@ -419,7 +474,6 @@
         .section:nth-child(3) { animation-delay: 0.2s; }
         .section:nth-child(4) { animation-delay: 0.3s; }
         .section:nth-child(5) { animation-delay: 0.4s; }
-        .section:nth-child(6) { animation-delay: 0.5s; }
 
         @media (max-width: 768px) {
             .cmd-title { display: none; }
@@ -427,6 +481,7 @@
             header { padding: 4rem 1rem 3rem; }
             header h1 { font-size: 1.8rem; }
             .config-panel { padding: 20px; }
+            .tab-container { flex-direction: column; gap: 8px; }
         }
     </style>
 </head>
@@ -435,7 +490,7 @@
     <header>
         <div class="logo-icon"><i class="fas fa-shield-alt"></i> <i class="fas fa-server"></i></div>
         <h1>3X-Ui VPN Server ထောင်နည်း</h1>
-        <p>VLESS &bull; XTLS &bull; HTTPUpgrade &bull; Xray</p>
+        <p>VLESS &bull; XTLS &bull; HTTPUpgrade &bull; Shadowsocks</p>
     </header>
 
     <div class="page-wrapper">
@@ -463,6 +518,7 @@
                     <li><strong>Type:</strong> A ကိုရွေးပါ။</li>
                     <li><strong>Name:</strong> vpn (သို့မဟုတ် ကြိုက်နှစ်သက်ရာ နာမည်ပေးပါ)</li>
                     <li><strong>IPv4 address:</strong> မိမိ VPS ၏ IP (<span class="dyn-var var-ip">192.168.1.1</span>) ကို ထည့်ပါ။</li>
+                    <li><strong>Proxy status:</strong> <strong>DNS only (မီးခိုးရောင် တိမ်တိုက်ပြား)</strong> ထားပေးပါ။</li>
                     <li><strong>TTL:</strong> Auto ထားပါ။</li>
                     <li>အားလုံးပြီးလျှင် Create ကို နှိပ်ပါ။</li>
                 </ul>
@@ -494,6 +550,73 @@
                 <div class="note-box">
                     <strong>ရှင်းလင်းချက်:</strong> 80/443 သည် SSL လက်မှတ်အတွက်၊ 2053 သည် 3X-UI Panel အတွက်၊ 8080 သည် VPN Key အတွက် ဖြစ်ပါသည်။ အားလုံးဖြည့်ပြီးပါက အောက်ဆုံးရှိ "Create" ခလုတ်ကို နှိပ်ပါ။
                 </div>
+
+                <div class="cmd-box" style="margin-top: 30px;">
+                    <div class="cmd-box-header">
+                        <div class="window-controls">
+                            <div class="dot dot-red"></div>
+                            <div class="dot dot-yellow"></div>
+                            <div class="dot dot-green"></div>
+                        </div>
+                        <span class="cmd-title">bash - ufw config</span>
+                        <button class="btn-copy-all" onclick="copyGroup(this)"><i class="fas fa-copy"></i> Copy All</button>
+                    </div>
+                    <div class="cmd-list">
+                        <div class="cmd-item">
+                            <code class="cmd-code">ufw allow ssh</code>
+                            <button class="btn-copy-line" onclick="copyLine(this)"><i class="far fa-clone"></i></button>
+                        </div>
+                        <div style="padding: 4px 24px; color: var(--text-muted); font-size: 0.85rem; font-family: var(--font-code);">(သို့မဟုတ်)</div>
+                        <div class="cmd-item">
+                            <code class="cmd-code">ufw allow 22/tcp</code>
+                            <button class="btn-copy-line" onclick="copyLine(this)"><i class="far fa-clone"></i></button>
+                        </div>
+                        <div class="cmd-item">
+                            <code class="cmd-code">ufw allow 80/tcp</code>
+                            <button class="btn-copy-line" onclick="copyLine(this)"><i class="far fa-clone"></i></button>
+                        </div>
+                        <div class="cmd-item">
+                            <code class="cmd-code">ufw allow 443/tcp</code>
+                            <button class="btn-copy-line" onclick="copyLine(this)"><i class="far fa-clone"></i></button>
+                        </div>
+                        <div class="cmd-item">
+                            <code class="cmd-code">ufw allow 2053/tcp</code>
+                            <button class="btn-copy-line" onclick="copyLine(this)"><i class="far fa-clone"></i></button>
+                        </div>
+                        <div class="cmd-item">
+                            <code class="cmd-code">ufw allow 8080/tcp</code>
+                            <button class="btn-copy-line" onclick="copyLine(this)"><i class="far fa-clone"></i></button>
+                        </div>
+                        <div class="cmd-item">
+                            <code class="cmd-code">ufw allow 2096/tcp</code>
+                            <button class="btn-copy-line" onclick="copyLine(this)"><i class="far fa-clone"></i></button>
+                        </div>
+                        <div class="cmd-item">
+                            <code class="cmd-code">ufw allow 30000:50000/tcp</code>
+                            <button class="btn-copy-line" onclick="copyLine(this)"><i class="far fa-clone"></i></button>
+                        </div>
+                        <div class="cmd-item">
+                            <code class="cmd-code">ufw allow 30000:50000/udp</code>
+                            <button class="btn-copy-line" onclick="copyLine(this)"><i class="far fa-clone"></i></button>
+                        </div>
+                        <div class="cmd-item">
+                            <code class="cmd-code">ufw reload</code>
+                            <button class="btn-copy-line" onclick="copyLine(this)"><i class="far fa-clone"></i></button>
+                        </div>
+                        <div class="cmd-item">
+                            <code class="cmd-code">ufw enable</code>
+                            <button class="btn-copy-line" onclick="copyLine(this)"><i class="far fa-clone"></i></button>
+                        </div>
+                        <div style="padding: 12px 24px; color: var(--accent-orange); font-size: 0.85rem; background: rgba(245, 158, 11, 0.05); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px dashed rgba(255,255,255,0.05);">
+                            <i class="fas fa-exclamation-triangle"></i> Command may disrupt existing ssh connections. Proceed with operation (y|n)? လို့ မေးလာရင် y လို့ ရိုက်ထည့်ပြီး Enter ခေါက်ပါ။
+                        </div>
+                        <div class="cmd-item">
+                            <code class="cmd-code">ufw status</code>
+                            <button class="btn-copy-line" onclick="copyLine(this)"><i class="far fa-clone"></i></button>
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
             <div class="section" id="sec-4">
@@ -537,7 +660,7 @@
                     <li><strong>Would you like to customize the Panel Port settings?</strong> ရွေးခိုင်းရင် <code>y</code> ဟုရိုက်ပြီး Enter နှိပ်ပါ။</li>
                     <li><strong>Please set up the panel port:</strong> ရွေးခိုင်းရင် <code>2053</code> ဟုရိုက်ပြီး Enter နှိပ်ပါ။</li>
                     <li><strong>Choose SSL certificate setup method:</strong> ရွေးခိုင်းရင် <code>1</code> ဟုရိုက်ပြီး Enter နှိပ်ပါ။</li>
-                    <li><strong>Please enter your domain name:</strong> ရွေးခိုင်းရင် <code>sub.customdomain.com</code> ဟုရိုက်ပြီး Enter နှိပ်ပါ။</li>
+                    <li><strong>Please enter your domain name:</strong> ရွေးခိုင်းရင် <code><span class="dyn-var var-domain">vpn.example.com</span></code> ဟုရိုက်ပြီး Enter နှိပ်ပါ။</li>
                     <li><strong>Please choose which port to use (default is 80):</strong> ရွေးခိုင်းရင် <code>80</code> ဟုရိုက်ပြီး Enter နှိပ်ပါ။</li>
                     <li><strong>Would you like to modify --reloadcmd for ACME? (y/n):</strong> ရွေးခိုင်းရင် <code>n</code> ဟုရိုက်ပြီး Enter နှိပ်ပါ။</li>
                     <li><strong>Would you like to set this certificate for the panel?</strong> ရွေးခိုင်းရင် <code>y</code> ဟုရိုက်ပြီး Enter နှိပ်ပါ။</li>
@@ -547,71 +670,105 @@
                 </ul>
             </div>
 
+            <!-- ==========================================
+                 (၅) PROTOCOL SETTINGS (VLESS & OUTLINE TABS)
+                 ========================================== -->
             <div class="section" id="sec-5">
-                <div class="section-header"><h2>(၅) Panel Setting ပြင်ဆင်ခြင်း (vless + httpupgrade)</h2></div>
+                <div class="section-header">
+                    <h2>(၅) Panel Setting ပြင်ဆင်ခြင်း (Inbounds Setup)</h2>
+                </div>
                 <p style="color: var(--text-muted); margin-bottom: 20px;">
-                    Panel ၏ ဘယ်ဘက် ဘေးဘား (Left Sidebar) ရှိ "Inbounds" ဆိုသည့်နေရာကို နှိပ်ပါ။
+                    Panel ၏ ဘယ်ဘက် ဘေးဘား (Left Sidebar) ရှိ <strong>"Inbounds"</strong> ကို နှိပ်ပြီး မိမိအသုံးပြုလိုသော Protocol အလိုက် ရွေးချယ်ဖန်တီးနိုင်ပါသည်။
                 </p>
 
-                <div class="glass-panel">
-                    <h3 style="color: var(--accent-cyan); font-size: 1.15rem; margin-bottom: 15px;"><i class="fas fa-sliders-h"></i> Basics Tab တွင် ပြင်ရန်</h3>
-                    <ul class="step-list">
-                        <li><strong>Remark:</strong> VLESS-HTTPUPGRADE (မိမိမှတ်မိမည့်အမည် ပေးနိုင်ပါသည်)</li>
-                        <li><strong>Protocol:</strong> vless ကို ရွေးပါ။</li>
-                        <li><strong>Port:</strong> <code>8080</code> ဟု ရိုက်ထည့်ပါ။</li>
-                        <li><strong>Total Flow (GB):</strong> ဗလာ (ဘာမှမထည့်ဘဲ) ထားလိုက်ပါ။</li>
-                        <li><strong>Expiry Date:</strong> ဗလာ ထားလိုက်ပါ။</li>
-                    </ul>
+                <!-- Tabs Selection Menu -->
+                <div class="tab-container">
+                    <button class="tab-btn active" onclick="switchTab('tab-vless', this)">
+                        <i class="fas fa-bolt"></i> VLESS + HTTPUpgrade
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('tab-outline', this)">
+                        <i class="fas fa-shield-halved"></i> Shadowsocks (Outline)
+                    </button>
                 </div>
 
-                <div class="glass-panel">
-                    <h3 style="color: var(--accent-purple); font-size: 1.15rem; margin-bottom: 15px;"><i class="fas fa-network-wired"></i> Stream Tab တွင် ပြင်ရန်</h3>
-                    <ul class="step-list">
-                        <li><strong>Transmission:</strong> ပုံထဲမှာ RAW ဖြစ်နေပါတယ်။ အဲဒါကို နှိပ်ပြီး httpupgrade ကို ရွေးချယ်ပေးပါ။</li>
-                        <li><strong>Path:</strong> httpupgrade ကို ရွေးလိုက်တာနဲ့ Path ဆိုတဲ့ ကွက်လပ်အသစ် ပေါ်လာပါလိမ့်မယ်။ အဲဒီနေရာမှာ <code>/xray</code> ဟု ရိုက်ထည့်ပေးပါ။ (အစက မျဉ်းစောင်းလေး / ပါဖို့ အရေးကြီးပါတယ်)</li>
-                        <li><strong>Host:</strong> နေရာတွင် မိမိ၏ subdomain <code><span class="dyn-var var-domain">vpn.example.com</span></code> ကို ထည့်ပါ။</li>
-                    </ul>
-                </div>
-            </div>
+                <!-- TAB 1: VLESS HTTPUpgrade Content -->
+                <div id="tab-vless" class="tab-content active">
+                    <div class="note-box" style="margin-top: 0; margin-bottom: 25px;">
+                        <strong>VLESS အသုံးပြုပုံ:</strong> Cloudflare CDN ကွယ်ပြီး အသုံးပြုလိုသူများနှင့် Bug Host/SNI ချိန်သုံးလိုသူများအတွက် အထူးသင့်တော်ပါသည်။
+                    </div>
 
-            <div class="section" id="sec-6">
-                <div class="section-header"><h2>(၆) Panel Setting ပြင်ဆင်ခြင်း (Outline)</h2></div>
-                <p style="color: var(--text-muted); margin-bottom: 20px;">
-                    Panel ၏ ဘယ်ဘက် ဘေးဘား (Left Sidebar) ရှိ "Inbounds" ဆိုသည့်နေရာကို နှိပ်ပါ။
-                </p>
+                    <div class="glass-panel">
+                        <h3 style="color: var(--accent-cyan); font-size: 1.15rem; margin-bottom: 15px;">
+                            <i class="fas fa-sliders-h"></i> Basics Tab တွင် ပြင်ရန်
+                        </h3>
+                        <ul class="step-list">
+                            <li><strong>Remark:</strong> VLESS-HTTPUPGRADE (မိမိမှတ်မိမည့်အမည် ပေးနိုင်ပါသည်)</li>
+                            <li><strong>Protocol:</strong> <code>vless</code> ကို ရွေးပါ။</li>
+                            <li><strong>Port:</strong> <code>8080</code> ဟု ရိုက်ထည့်ပါ။</li>
+                            <li><strong>Total Flow (GB):</strong> ဗလာ (ဘာမှမထည့်ဘဲ) ထားလိုက်ပါ။</li>
+                            <li><strong>Expiry Date:</strong> ဗလာ ထားလိုက်ပါ။</li>
+                        </ul>
+                    </div>
 
-                <div class="glass-panel">
-                    <h3 style="color: var(--accent-cyan); font-size: 1.15rem; margin-bottom: 15px;"><i class="fas fa-sliders-h"></i> Basics Tab တွင် ပြင်ရန်</h3>
-                    <ul class="step-list">
-                        <li><strong>Remark:</strong> Outline (မိမိမှတ်မိမည့်အမည် ပေးနိုင်ပါသည်)</li>
-                        <li><strong>Protocol:</strong> shadowsocks ကို ရွေးပါ။</li>
-                        <li><strong>Port:</strong> <code>41234</code> (လုံခြုံရေးအတွက် 30000 နဲ့ 50000 ကြားက Port တစ်ခုကို သုံးထားတာပါ။)</li>
-                        <li><strong>Total Flow (GB):</strong> ဗလာ (ဘာမှမထည့်ဘဲ) ထားလိုက်ပါ။</li>
-                        <li><strong>Expiry Date:</strong> ဗလာ ထားလိုက်ပါ။</li>
-                    </ul>
-                </div>
-
-                <div class="glass-panel">
-                    <h3 style="color: var(--accent-purple); font-size: 1.15rem; margin-bottom: 15px;"><i class="fas fa-network-wired"></i> Stream Tab တွင် ပြင်ရန်</h3>
-                    <ul class="step-list">
-                        <li><strong>Transmission:</strong> RAW (raw ပဲထားပေးပါ)</li>
-                        <li><strong>Proxy Protocol:</strong>  အားလုံးကို ပိတ် (Disable / Off) ထားပါ။</li>
-                        <li><strong>HTTP Obfuscation:</strong> အားလုံးကို ပိတ် (Disable / Off) ထားပါ။</li>
-                    </ul>
+                    <div class="glass-panel">
+                        <h3 style="color: var(--accent-purple); font-size: 1.15rem; margin-bottom: 15px;">
+                            <i class="fas fa-network-wired"></i> Stream Tab တွင် ပြင်ရန်
+                        </h3>
+                        <ul class="step-list">
+                            <li><strong>Transmission:</strong> မူလ RAW နေရာတွင် နှိပ်ပြီး <code>httpupgrade</code> ကို ရွေးချယ်ပေးပါ။</li>
+                            <li><strong>Path:</strong> ပေါ်လာသည့် Path ကွက်လပ်တွင် <code>/xray</code> ဟု ရိုက်ထည့်ပေးပါ။ (အရှေ့က မျဉ်းစောင်း / ပါရပါမည်)</li>
+                            <li><strong>Host:</strong> နေရာတွင် မိမိ၏ subdomain <code><span class="dyn-var var-domain">vpn.example.com</span></code> ကို ထည့်ပါ။</li>
+                        </ul>
+                    </div>
                 </div>
 
-                <div class="glass-panel">
-                    <h3 style="color: var(--accent-orange); font-size: 1.15rem; margin-bottom: 15px;"><i class="fas fa-lock"></i> Security Tab တွင် ပြင်ရန်</h3>
-                    <ul class="step-list">
-                        <li><strong>Security:</strong> None ကိုပဲ ရွေးထားပါ။ (Shadowsocks က သူ့ဘာသာ Encryption လုပ်ပြီးသားဖြစ်လို့ သီးသန့် TLS/Reality တွေ ထပ်ခံစရာ မလိုပါဘူး။) </li>
-                    </ul>
-                </div>
+                <!-- TAB 2: Shadowsocks (Outline) Content -->
+                <div id="tab-outline" class="tab-content">
+                    <div class="note-box" style="margin-top: 0; margin-bottom: 25px; border-left-color: var(--accent-orange); background: linear-gradient(90deg, rgba(245, 158, 11, 0.08) 0%, rgba(245, 158, 11, 0.02) 100%);">
+                        <strong>Shadowsocks အသုံးပြုပုံ:</strong> တန်းချိတ်ပြီး လိုင်းအငြိမ်ဆုံးဖြစ်ကာ Port နေရာလုခြင်း မရှိပါ။ ဖုန်းထဲတွင် Outline App သို့မဟုတ် Hiddify ဖြင့် တိုက်ရိုက်ချိတ်ဆက် အသုံးပြုနိုင်ပါသည်။
+                    </div>
 
-                <div class="glass-panel">
-                    <h3 style="color: var(--accent-green); font-size: 1.15rem; margin-bottom: 15px;"><i class="fas fa-search"></i> Sniffing Tab တွင် ပြင်ရန်</h3>
-                    <ul class="step-list">
-                        <li><strong>Enabled:</strong> ဖွင့် (On/Enable) လိုက်ပါ။</li>
-                    </ul>
+                    <div class="glass-panel">
+                        <h3 style="color: var(--accent-cyan); font-size: 1.15rem; margin-bottom: 15px;">
+                            <i class="fas fa-sliders-h"></i> Basics Tab တွင် ပြင်ရန်
+                        </h3>
+                        <ul class="step-list">
+                            <li><strong>Remark:</strong> SS-Outline (မိမိမှတ်မိမည့်အမည် ပေးနိုင်ပါသည်)[cite: 1]</li>
+                            <li><strong>Protocol:</strong> <code>shadowsocks</code> ကို ရွေးပါ[cite: 1]။</li>
+                            <li><strong>Port:</strong> <code>30000</code> မှ <code>50000</code> ကြား ကြိုက်ရာနံပါတ်တစ်ခုခု ထည့်ပါ (ဥပမာ - <code>41234</code>)[cite: 1]။</li>
+                            <li><strong>Encryption (Cipher):</strong> <code>2022-blake3-aes-128-gcm</code> (သို့မဟုတ် App အဟောင်းများအတွက် <code>chacha20-ietf-poly1305</code>) ကို ရွေးပေးပါ။</li>
+                            <li><strong>Password:</strong> Key icon လေးကို နှိပ်ပြီး Generate လုပ်လိုက်ပါ[cite: 1]။</li>
+                            <li><strong>Total Flow (GB) & Expiry:</strong> ဗလာ (ဘာမှမထည့်ဘဲ) ထားလိုက်ပါ[cite: 1]။</li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-panel">
+                        <h3 style="color: var(--accent-purple); font-size: 1.15rem; margin-bottom: 15px;">
+                            <i class="fas fa-network-wired"></i> Stream Tab တွင် ပြင်ရန်
+                        </h3>
+                        <ul class="step-list">
+                            <li><strong>Transmission:</strong> <code>RAW</code> အတိုင်းပဲ ထားပေးပါ[cite: 1]။</li>
+                            <li><strong>Proxy Protocol & HTTP Obfuscation:</strong> အားလုံးကို ပိတ် (Disable / Off) ထားပါ[cite: 1]။</li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-panel">
+                        <h3 style="color: var(--accent-orange); font-size: 1.15rem; margin-bottom: 15px;">
+                            <i class="fas fa-lock"></i> Security Tab တွင် ပြင်ရန်
+                        </h3>
+                        <ul class="step-list">
+                            <li><strong>Security:</strong> <code>None</code> ကိုပဲ ရွေးထားပါ[cite: 1]။ (Shadowsocks သည် သူ့ဘာသာ Encryption လုပ်ပြီးသားဖြစ်၍ TLS ထပ်ခံရန် မလိုပါ)[cite: 1]။</li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-panel">
+                        <h3 style="color: var(--accent-green); font-size: 1.15rem; margin-bottom: 15px;">
+                            <i class="fas fa-search"></i> Sniffing Tab တွင် ပြင်ရန်
+                        </h3>
+                        <ul class="step-list">
+                            <li><strong>Enabled:</strong> ဖွင့် (On/Enable) လိုက်ပါ[cite: 1]။</li>
+                        </ul>
+                    </div>
                 </div>
 
             </div>
@@ -635,7 +792,6 @@
 
             for (const [key, val] of Object.entries(vals)) {
                 document.querySelectorAll(`.var-${key}`).forEach(el => {
-                    // Only animate if value changed
                     if(el.textContent !== val) {
                         el.textContent = val;
                         el.style.animation = 'none';
@@ -650,15 +806,25 @@
         updateVariables();
         Object.values(inputs).forEach(inp => inp.addEventListener('input', updateVariables));
 
-        // Copy functionality
+        // Copy functionality Variables
+        let activeCopyBtn = null;
+        let activeCopyIcon = '';
+
         function writeToClipboard(text, btn, originalIconHtml) {
             navigator.clipboard.writeText(text).then(() => {
+                if (activeCopyBtn && activeCopyBtn !== btn) {
+                    activeCopyBtn.innerHTML = activeCopyIcon;
+                    activeCopyBtn.classList.remove('copied');
+                }
+                
+                if (activeCopyBtn !== btn) {
+                    activeCopyIcon = originalIconHtml;
+                }
+                activeCopyBtn = btn;
+                
                 btn.innerHTML = '<i class="fas fa-check"></i>';
                 btn.classList.add('copied');
-                setTimeout(() => {
-                    btn.innerHTML = originalIconHtml;
-                    btn.classList.remove('copied');
-                }, 1500);
+                
             }).catch(err => {
                 console.error('Failed to copy: ', err);
                 alert("Copy လုပ်ရာတွင် အခက်အခဲရှိနေပါသည်။");
@@ -682,6 +848,20 @@
                     .filter(text => text.length > 0)
                     .join('\n'); 
                 writeToClipboard(combinedText, btn, '<i class="fas fa-copy"></i> Copy All');
+            }
+        }
+
+        // Tab Switching Function
+        function switchTab(tabId, btn) {
+            // Remove active classes from buttons & contents
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            // Activate chosen tab
+            btn.classList.add('active');
+            const activeContent = document.getElementById(tabId);
+            if (activeContent) {
+                activeContent.classList.add('active');
             }
         }
     </script>
